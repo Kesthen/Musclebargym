@@ -1,32 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://musclebargym.netlify.app/</loc>
-  <lastmod>2026-01-16T16:04:22+00:00</lastmod>
-  <priority>1.00</priority>
-</url>
-<url>
-  <loc>https://musclebargym.netlify.app/naturista</loc>
-  <lastmod>2026-01-16T16:04:22+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://musclebargym.netlify.app/suplementos</loc>
-  <lastmod>2026-01-16T16:04:22+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://musclebargym.netlify.app/bebidas</loc>
-  <lastmod>2026-01-16T16:04:22+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://musclebargym.netlify.app/</loc><lastmod>2026-09-23</lastmod><priority>1.00</priority></url>
+  <url><loc>https://musclebargym.netlify.app/tienda.html?s=suplementos</loc><lastmod>2026-09-23</lastmod><priority>0.80</priority></url>
+  <url><loc>https://musclebargym.netlify.app/tienda.html?s=naturista</loc><lastmod>2026-09-23</lastmod><priority>0.80</priority></url>
+  <url><loc>https://musclebargym.netlify.app/tienda.html?s=bebidas</loc><lastmod>2026-09-23</lastmod><priority>0.80</priority></url>
 </urlset>

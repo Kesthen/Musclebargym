@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel admin · MUSCLEBAR GYM</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
+  <main class="admin hidden" id="app">
+    <aside class="admin-side" id="side"></aside>
+    <section class="admin-main">
+      <div class="admin-mobile-tabs" id="mtabs"></div>
+      <div id="view"></div>
+    </section>
+  </main>
+  <div id="gate" class="container" style="padding:80px 20px"><div class="skel" style="min-height:200px"></div></div>
+
+  <!-- Modal producto -->
+  <div class="modal" id="m-product" role="dialog" aria-modal="true" aria-labelledby="mp-title">
+    <form class="modal-card" id="f-product" novalidate>
+      <div class="modal-head"><span class="ibadge amber" id="mp-ic"></span><h3 id="mp-title">Nuevo producto</h3><button type="button" class="icon-btn" data-close aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <div class="img-drop" style="margin-bottom:20px">
+          <div class="img-prev" id="mp-prev"></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label class="label" style="margin:0">Imagen del producto</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer"><span id="mp-up-ic"></span> Subir imagen<input type="file" accept="image/*" id="mp-file" class="sr-only"></label>
+              <button type="button" class="btn btn-ghost btn-sm" id="mp-pick-btn">Elegir existente</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="mp-noimg">Quitar</button>
+            </div>
+            <input class="input" id="mp-url" placeholder="…o pega la URL de una imagen" style="height:40px">
+            <div class="help" id="mp-up-status">JPG, PNG o WEBP. Recomendado: fondo blanco, cuadrada.</div>
+          </div>
+        </div>
+        <div class="picker hidden" id="mp-picker" style="margin-bottom:20px"></div>
+        <div class="form-grid">
+          <div class="full"><label class="label" for="mp-name">Nombre *</label><input class="input" id="mp-name" required placeholder="Ej: ISO 100"></div>
+          <div><label class="label" for="mp-section">Sección *</label><select class="input" id="mp-section"></select></div>
+          <div><label class="label" for="mp-cat">Categoría</label><select class="input" id="mp-cat"></select></div>
+          <div class="full"><label class="label" for="mp-desc">Descripción</label><textarea class="input" id="mp-desc" rows="3" placeholder="Ej: Proteína whey aislada, 48 servicios, sabor vainilla"></textarea></div>
+          <div class="full">
+            <div class="v-editor-head">
+              <div><label class="label" style="margin:0">Presentaciones (tamaños, sabores o adicionales)</label>
+                <p class="help" style="margin:2px 0 0">Opcional. Úsalo si el producto viene en varias versiones, por ejemplo <b>3 lb</b> y <b>5 lb</b>, o <b>Chocolate</b> y <b>Vainilla</b>. Cada una tiene su propio precio.</p></div>
+              <button type="button" class="btn btn-ghost btn-sm" id="mp-add-v"><i class="fa-solid fa-plus"></i> Agregar presentación</button>
+            </div>
+            <div id="mp-variants" class="v-editor"></div>
+          </div>
+          <div class="single-only"><label class="label" for="mp-price">Precio (COP) *</label><input class="input" id="mp-price" type="number" min="0" step="100" placeholder="150000"></div>
+          <div class="single-only"><label class="label" for="mp-old">Precio anterior (tachado)</label><input class="input" id="mp-old" type="number" min="0" step="100" placeholder="Opcional, para mostrar descuento"></div>
+          <div class="single-only"><label class="label" for="mp-stock">Inventario</label><input class="input" id="mp-stock" type="number" min="0" placeholder="Vacío = sin control"></div>
+          <label class="check"><span class="switch"><input type="checkbox" id="mp-active" checked><span></span></span> Visible en la tienda</label>
+          <label class="check"><span class="switch"><input type="checkbox" id="mp-featured"><span></span></span> Destacado en inicio</label>
+        </div>
+        <div id="mp-msg" style="margin-top:16px"></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" type="submit" id="mp-save">Guardar producto</button></div>
+    </form>
+  </div>
+
+  <!-- Modal confirmar -->
+  <div class="modal" id="m-confirm" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px">
+      <div class="modal-body" style="text-align:center;padding:34px 28px">
+        <span class="ibadge red" style="margin:0 auto 16px;width:60px;height:60px" id="mc-ic"></span>
+        <h3 id="mc-title" style="font-size:1.8rem">¿Eliminar?</h3><p class="muted" id="mc-text" style="margin-top:8px"></p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:24px"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-danger" id="mc-ok">Eliminar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/pages/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi cuenta · MUSCLEBAR GYM</title>
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
+  <main>
+    <section class="page-hero">
+      <span class="aura a1" style="width:420px;height:420px;top:-220px;right:-100px"></span>
+      <div class="container" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <span class="avatar lg" id="av">·</span>
+        <div style="flex:1;min-width:200px"><span class="eyebrow">Mi cuenta</span><h1 id="hello" style="font-size:clamp(2rem,4vw,3rem)">Hola</h1><p class="muted" id="email" style="margin-top:4px"></p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-primary hidden" href="admin.html" id="to-admin"><script>document.write(icon('dashboard'))</script> Panel admin</a>
+          <button class="btn btn-ghost" id="logout"><script>document.write(icon('logout'))</script> Cerrar sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div id="notice"></div>
+      <div class="tabs" id="tabs" style="margin-bottom:24px">
+        <button class="tab active" data-tab="pedidos"><script>document.write(icon('receipt'))</script> Mis pedidos</button>
+        <button class="tab" data-tab="perfil"><script>document.write(icon('user'))</script> Mis datos</button>
+        <button class="tab" data-tab="seguridad"><script>document.write(icon('lock'))</script> Seguridad</button>
+      </div>
+
+      <div data-pane="pedidos" id="orders"><div class="skel" style="min-height:160px"></div></div>
+
+      <div data-pane="perfil" class="hidden">
+        <form class="panel" id="f-profile" style="max-width:720px">
+          <div class="panel-title"><span class="ibadge blue"><script>document.write(icon('user'))</script></span><h3>Datos personales</h3></div>
+          <div class="form-grid">
+            <div class="full"><label class="label" for="p-name">Nombre completo</label><input class="input" id="p-name" required></div>
+            <div><label class="label" for="p-phone">Celular</label><input class="input" id="p-phone" type="tel"></div>
+            <div><label class="label" for="p-email">Correo</label><input class="input" id="p-email" disabled></div>
+            <div class="full"><label class="label" for="p-addr">Dirección para domicilios</label><input class="input" id="p-addr" placeholder="Calle, número, barrio, ciudad"></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:20px" type="submit"><script>document.write(icon('save'))</script> Guardar cambios</button>
+        </form>
+      </div>
+
+      <div data-pane="seguridad" class="hidden">
+        <form class="panel" id="f-pass" style="max-width:520px">
+          <div class="panel-title"><span class="ibadge violet"><script>document.write(icon('lock'))</script></span><h3>Cambiar contraseña</h3></div>
+          <label class="label" for="np">Nueva contraseña</label><input class="input" id="np" type="password" minlength="6" placeholder="Mínimo 6 caracteres">
+          <button class="btn btn-primary" style="margin-top:20px" type="submit">Actualizar contraseña</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="mb-footer"></div>
+
+  <script>
+    MB.boot('');
+    const $ = (id) => document.getElementById(id);
+    const STEPS = ['pendiente', 'confirmado', 'preparando', 'enviado', 'entregado'];
+
+    function tab(t) {
+      document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+    }
+    $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab); } };
+    if (['perfil', 'seguridad'].includes(location.hash.slice(1))) tab(location.hash.slice(1));
+
+    function fillProfile(s) {
+      const p = s.profile || {};
+      $('av').textContent = MB.initials(p.full_name, s.user.email);
+      $('hello').textContent = 'Hola, ' + ((p.full_name || '').split(' ')[0] || 'bienvenido');
+      $('email').textContent = s.user.email;
+      $('p-name').value = p.full_name || ''; $('p-phone').value = p.phone || ''; $('p-email').value = s.user.email; $('p-addr').value = p.address || '';
+      $('to-admin').classList.toggle('hidden', p.role !== 'admin');
+    }
+
+    function orderCard(o) {
+      const idx = STEPS.indexOf(o.status);
+      const items = o.order_items || [];
+      return `<article class="order-card reveal">
+        <div class="order-head">
+          <div style="display:flex;align-items:center;gap:12px"><span class="ibadge sm amber">${icon('package')}</span>
+            <div><b style="font-family:var(--display);font-size:1.3rem;text-transform:uppercase">Pedido #${o.id}</b><div class="muted" style="font-size:12px">${MB.date(o.created_at)} · ${o.delivery === 'domicilio' ? 'Domicilio' : 'Recoger en local'}</div></div></div>
+          <div style="display:flex;align-items:center;gap:14px"><span class="pill ${o.status}">${o.status}</span><span class="price" style="font-size:1.5rem">${MB.fmt(o.total)}</span></div>
+        </div>
+        <div class="order-items">${items.map(i => `<span class="oi">${i.image_url ? `<img src="${MB.imgSrc(i.image_url)}" alt="">` : '<span class="ph"></span>'}${i.quantity} × ${MB.esc(i.name)}</span>`).join('')}</div>
+        ${o.status !== 'cancelado' ? `<div class="steps">${STEPS.map((s, i) => `<i class="${i <= idx ? 'done' : ''}" title="${s}"></i>`).join('')}</div><div class="step-labels">${['Recibido', 'Confirmado', 'Preparando', 'En camino', 'Entregado'].map((l, i) => `<span class="${i === idx ? 'on' : ''}">${l}</span>`).join('')}</div>` : ''}
+        <div style="padding:0 20px 18px"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${MB.wa(`Hola MUSCLEBAR, quiero consultar el estado de mi pedido #${o.id}`)}">${icon('whatsapp')} Consultar por WhatsApp</a></div>
+      </article>`;
+    }
+
+    (async () => {
+      const s = await MB.requireAuth(); if (!s) return;
+      fillProfile(s);
+      if (MB.qs('noadmin')) $('notice').innerHTML = `<div class="alert err" style="margin-bottom:18px">${icon('lock')}<span>Tu cuenta no tiene permisos de administrador.</span></div>`;
+      try {
+        const orders = await MB.api.myOrders();
+        $('orders').innerHTML = orders.length ? orders.map(orderCard).join('') :
+          `<div class="empty"><span class="ibadge amber">${icon('receipt')}</span><h3>Aún no tienes pedidos</h3><p>Cuando compres, aquí verás el estado de cada pedido.</p><a class="btn btn-primary" style="margin-top:18px" href="tienda.html">Ir a la tienda</a></div>`;
+        MB.reveal();
+      } catch (e) { $('orders').innerHTML = `<div class="alert err">${icon('alert')}<span>${MB.esc(e.message)}</span></div>`; }
+    })();
+
+    $('logout').onclick = async () => { await MB.api.auth.signOut(); location.href = 'index.html'; };
+    $('f-profile').onsubmit = async (e) => {
+      e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true;
+      try { const s = await MB.api.auth.updateProfile({ full_name: $('p-name').value.trim(), phone: $('p-phone').value.trim(), address: $('p-addr').value.trim() }); fillProfile(s); MB.toast('Datos guardados'); }
+      catch (ex) { MB.toast(ex.message, 'err'); } finally { b.disabled = false; }
+    };
+    $('f-pass').onsubmit = async (e) => {
+      e.preventDefault(); const v = $('np').value; if (v.length < 6) return MB.toast('Mínimo 6 caracteres', 'err');
+      try { await MB.api.auth.updatePassword(v); $('np').value = ''; MB.toast('Contraseña actualizada'); } catch (ex) { MB.toast(ex.message, 'err'); }
+    };
+  </script>
+</body>
+</html>

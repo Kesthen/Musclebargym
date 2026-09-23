@@ -1,549 +1,185 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0"
-		/>
-		<title>MUSCLEBAR GYM</title>
-		<link rel="stylesheet" href="styles.css" />
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-		<meta charset="UTF-8">
-	</head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUSCLEBAR GYM · Suplementos, naturista y batidos en Cajicá</title>
+  <meta name="description" content="Suplementos deportivos originales, productos naturistas y batidos de proteína en Cajicá. Compra en línea y recoge en tienda o recíbelo a domicilio.">
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
 
-	<body>
-		<div class="btn-wsp" >
-			<a href="https://api.whatsapp.com/send?phone=3112213482" target="_blank">
-				<img class="boton" src="img/icono.png" alt="">
-			</a>
-		</div>
-		<header>
-			<div class="container-hero">
-				<div class="container hero">
-					<div class="customer-support">
-						<i class="fa-solid fa-headset"></i>
-						<div class="content-customer-support">
-							<span class="text">Soporte al cliente</span>
-							<a href="https://api.whatsapp.com/send?phone=3112213482" target="_blank"><span class="number">311-221-3482</span></a>
-						</div>
-					</div>
+  <main class="main-content">
+    <!-- BANNER -->
+    <section class="banner">
+      <div class="container content-banner">
+        <div class="banner-grid">
+          <div>
+            <p>Batidos deliciosos en nuestro local</p>
+            <h2>Dale poder a tu día</h2>
+            <p class="lead">Suplementos originales, productos naturistas y bebidas nutritivas. Pide en línea y recoge en Cajicá o recíbelo a domicilio.</p>
+            <div class="btns">
+              <a class="btn btn-primary btn-lg" href="tienda.html?s=suplementos">Ver productos</a>
+              <a class="btn btn-ghost btn-lg" href="tienda.html?s=bebidas"><i class="fa-solid fa-mug-hot"></i> Pedir una bebida</a>
+            </div>
+            <div class="banner-trust">
+              <span><i class="fa-solid fa-circle-check"></i> Marcas originales</span>
+              <span><i class="fa-solid fa-truck"></i> Domicilio en Cajicá</span>
+              <span id="open-tag"><i class="fa-solid fa-clock"></i> <em></em></span>
+            </div>
+          </div>
+          <div class="promo-card" id="promo" hidden></div>
+        </div>
+      </div>
+    </section>
 
-					<div class="container-logo">
-						<i class="fa-solid fa-mug-hot"></i>
-						<h1 class="logo"><a href="/">MUSCLEBAR GYM</a></h1>
-					</div>
+    <!-- FEATURES -->
+    <section class="container">
+      <div class="features">
+        <div class="feature reveal"><span class="ibadge"><i class="fa-solid fa-heart"></i></span><div><b>Bebidas hechas con el corazón</b><span>Siempre pensando en tu satisfacción</span></div></div>
+        <div class="feature reveal"><span class="ibadge"><i class="fa-solid fa-medal"></i></span><div><b>Productos originales</b><span>Marcas reconocidas y certificadas</span></div></div>
+        <div class="feature reveal"><span class="ibadge"><i class="fa-solid fa-calendar-days"></i></span><div><b>Horario</b><span>Lun a sáb 8 a 12 m y 3 a 7:30 pm</span></div></div>
+        <div class="feature reveal"><span class="ibadge"><i class="fa-solid fa-shop"></i></span><div><b>Punto de venta</b><span>Cl. 3 # 8A-25, Cajicá</span></div></div>
+      </div>
+    </section>
 
-					<div class="container-user">
-						<i class="fa-solid fa-user"></i>
-						<i class="fa-solid fa-basket-shopping"></i>
-						<div class="content-shopping-cart">
-							<span class="text">Carrito</span>
-							<span class="number">(0)</span>
-						</div>
-					</div>
-				</div>
-			</div>
+    <!-- CATEGORÍAS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>Categorías</h2></div>
+        <div class="cats" id="cats">
+          <a class="cat-card" href="tienda.html?s=naturista"><img src="img/energizantes.jpg" alt=""><h3>Naturista</h3><span class="count" data-count="naturista"></span><span class="go">Ver más</span></a>
+          <a class="cat-card" href="tienda.html?s=suplementos"><img src="img/prol.jpeg" alt=""><h3>Suplementos</h3><span class="count" data-count="suplementos"></span><span class="go">Ver más</span></a>
+          <a class="cat-card" href="tienda.html?s=bebidas"><img src="img/capuchino-category.jpg" alt=""><h3>Bebidas</h3><span class="count" data-count="bebidas"></span><span class="go">Ver más</span></a>
+        </div>
+      </div>
+    </section>
 
-			<div class="container-navbar">
-				<nav class="navbar container">
-					<i class="fa-solid fa-bars"></i>
-					<ul class="menu">
-						<li><a href="index.html">Inicio</a></li>
-                    <li><a href="Naturista.html">Naturista</a></li>
-                    <li><a href="suplementos.html">Suplementos</a></li>
-                    <li><a href="Bebidas.html">Bebidas</a></li>
-					</ul>
+    <!-- DESTACADOS -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head"><h2>Productos destacados</h2></div>
+        <div class="grid-products" id="featured"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      </div>
+    </section>
 
-					<form class="search-form">
-						<input type="search" placeholder="Buscar..." />
-						<button class="btn-search">
-							<i class="fa-solid fa-magnifying-glass"></i>
-						</button>
-					</form>
-				</nav>
-			</div>
-		</header>
+    <!-- OFERTAS (solo si hay productos con precio anterior) -->
+    <section class="container" id="offers-wrap" hidden>
+      <div class="offers-band">
+        <div class="section-head" style="margin-bottom:20px"><h2>Ofertas</h2></div>
+        <div class="grid-products" id="offers"></div>
+      </div>
+    </section>
 
-		<section class="banner">
-			<div class="content-banner">
-				<p>Batidos deliciosos en nuestro local</p>
-				<h2>DALE PODER A TU DIA <br /></h2>
-				<a href="https://www.instagram.com/gymbarmuscle?igsh=b3lzd3hjczU4N29vdG9y"class="instagram" target="_blank">INSTRAGRAM</a>
-			</div>
-		</section>
+    <!-- CÓMO COMPRAR -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>Compra en 3 pasos</h2><p>Sin complicaciones: pides en línea y coordinamos contigo por WhatsApp.</p></div>
+        <div class="how">
+          <div class="how-step reveal"><span class="num">1</span><span class="ibadge"><i class="fa-solid fa-basket-shopping"></i></span><h3>Elige tus productos</h3><p>Agrégalos al carrito desde el catálogo o la vista rápida.</p></div>
+          <div class="how-step reveal"><span class="num">2</span><span class="ibadge"><i class="fa-solid fa-clipboard-check"></i></span><h3>Confirma tu pedido</h3><p>Crea tu cuenta, elige recoger o domicilio y la forma de pago.</p></div>
+          <div class="how-step reveal"><span class="num">3</span><span class="ibadge"><i class="fa-brands fa-whatsapp"></i></span><h3>Coordinamos por WhatsApp</h3><p>Te confirmamos el pago y la entrega. Sigue el estado en "Mi cuenta".</p></div>
+        </div>
+      </div>
+    </section>
 
-		<main class="main-content">
-			<section class="container container-features">
-				<div class="card-feature">
-					<i class="fa-solid fa-heart"></i>
-					<div class="feature-content">
-						<span>Bebidas hechas con el corazón</span>
-						<p>Siempre pensando en tu satisfacción</p>
-					</div>
-				</div>
-				<div class="card-feature">
-					<i class="fa-solid fa-mug-saucer"></i>
-					<div class="feature-content">
-						<span>Slogan</span>
-						<p>Dale poder a tu dia</p>
-					</div>
-				</div>
-				<div class="card-feature">
-					<i class="fa-solid fa-calendar-days"></i>
-					<div class="feature-content">
-						<span>Horario</span>
-						<p>Lunes a sabado 8 a 12 am y de 3 a 7:30 pm</p>
-					</div>
-				</div>
-				<div class="card-feature">
-					<i class="fa-solid fa-shop"></i>
-					<div class="feature-content">
-						<span>punto de venta</span>
-						<p>Cl. 3 # 8A-25, Cajicá, Cundinamarca, Colombia</p>
-					</div>
-				</div>
-			</section>
+    <!-- GALERÍA (distribución original) -->
+    <section class="container">
+      <div class="gallery">
+        <div class="reveal"><img loading="lazy" src="img/BASO%20FRUTA.jpg" alt="Batido de fruta"></div>
+        <div class="reveal"><img loading="lazy" src="img/licuadora.webp" alt="Preparación de batidos"></div>
+        <div class="reveal g-big"><img loading="lazy" src="img/PROTEINA2.jpg" alt="Proteínas"></div>
+        <div class="reveal"><img loading="lazy" src="img/gallery4.jpg" alt="Nuestro local"></div>
+        <div class="reveal"><img loading="lazy" src="img/OSO.jpg" alt="Bebida especial"></div>
+      </div>
+    </section>
 
-			<section class="container top-categories">
-				<h1 class="heading-1"> Categorías</h1>
-				<div class="container-categories">
-					<div class="card-category category-Naturista">
-						<p>Naturista</p>
-						<span><a href="Naturista.html" style="color: white; text-decoration: none;">Ver más</a></span>
-					</div>
-					<div class="card-category category-Suplementos">
-						<p>Suplementos</p>
-						<span><a href="suplementos.html" style="color: white; text-decoration: none;">Ver más</a></span>
-					</div>
-					<div class="card-category category-Bebidas">
-						<p>Bebidas</p>
-						<span><a href="Bebidas.html" style="color: white; text-decoration: none;">Ver más</a></span>
-					</div>
-				</div>
-			</section>
+    <!-- BEBIDAS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>Ven y pide tu bebida</h2></div>
+        <div class="grid-products" id="drinks"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      </div>
+    </section>
 
-			<section class="container top-products">
-				<h1 class="heading-1">Productos Destacados</h1>
+    <!-- ACERCA DE NOSOTROS (original) -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head"><h2>Acerca de nosotros</h2></div>
+        <div class="container-blogs">
+          <div class="card-blog reveal"><a class="blog-img" href="#" id="map-link" target="_blank" rel="noopener"><img loading="lazy" src="img/clientes.jpg" alt="Clientes"></a>
+            <div><h3>Visítanos</h3><p>Cl. 3 # 8A-25, Cajicá, Cundinamarca. Lunes a sábado de 8 a 12 m y de 3 a 7:30 pm.</p></div></div>
+          <div class="card-blog reveal"><div class="blog-img"><img loading="lazy" src="img/negocio2.jpg" alt="Nuestros productos"></div>
+            <div><h3>Todos nuestros productos</h3><p>Visítanos y conoce nuestra gran variedad de productos; si no encuentras algo, te lo traemos.</p></div></div>
+          <div class="card-blog reveal"><div class="blog-img"><img loading="lazy" src="img/negocio.jpg" alt="Nuestro negocio"></div>
+            <div><h3>Un sueño</h3><p>Nacido del sueño de llevar a las personas bebidas y productos nutritivos y saludables para la práctica de cualquier actividad física o deporte.</p></div></div>
+        </div>
+      </div>
+    </section>
 
-				<div class="container-products">
-					<!-- Producto 1 -->
-					<div class="card-product">
-						<div class="container-img">
-							<img src="img/bipro.webp" alt="BI PRO LITE" />
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>BI PRO LITE</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$150.000 
-						</div>
-					</div>
-					<!-- Producto 2 -->
-					<div class="card-product">
-						<div class="container-img">
-							<img
-								src="img/ISO_100.webp"
-								alt="Cafe incafe-ingles.jpg"
-							/>
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								
-							</div>
-							<h3>ISO100</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$290.000</p> 
-						</div>
-					</div>
-					<!--  -->
-					<div class="card-product">
-						<div class="container-img">
-							<img
-								src="img/CREATINAPLATINUM.webp"
-								alt="Cafe Australiano"
-							/>
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>CREATINA PLATINUM</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$150.000</p>
-						</div>
-					</div>
-					<!--  -->
-					<div class="card-product">
-						<div class="container-img">
-							<img src="img/C4.jpeg" alt="Cafe Helado" />
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>C4</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$130.000</p>
-						</div>
-					</div>
-				</div>
-			</section>
+    <!-- CUENTA -->
+    <section class="container">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Crea tu cuenta y compra en línea</h2>
+          <p class="muted" style="margin-top:6px;max-width:540px">Guarda tus datos, haz tu pedido en segundos y consulta el estado de tus compras.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="login.html?tab=registro">Crear cuenta</a>
+          <a class="btn btn-ghost" href="login.html">Ingresar</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-			<section class="gallery">
-				<img
-					src="img/BASO FRUTA.jpg"
-					alt="Gallery Img1"
-					class="gallery-img-1"
-				/><img
-					src="img/licuadora.webp"
-					alt="Gallery Img2"
-					class="gallery-img-2"
-				/><img
-					src="img/PROTEINA2.jpg"
-					alt="Gallery Img3"
-					class="gallery-img-3"
-				/><img
-					src="img/gallery4.jpg"
-					alt="Gallery Img4"
-					class="gallery-img-4"
-				/><img
-					src="img/OSO.jpg"
-					alt="Gallery Img5"
-					class="gallery-img-5"
-				/>
-			</section>
+  <div id="mb-footer"></div>
 
-			<section class="container specials">
-				<h1 class="heading-1">Ven y pide tu bebida</h1>
+  <script>
+    MB.boot('inicio');
+    document.getElementById('map-link').href = MB_CONFIG.MAPS;
+    document.querySelector('#open-tag em').textContent = MB.isOpen() ? 'Abierto ahora' : 'Cerrado ahora · ' + MB_CONFIG.HOURS_LABEL;
 
-				<div class="container-products">
-					<!-- Producto 1 -->
-					<div class="card-product">
-						<div class="container-img">
-							<img src="img/BATIDO DETOX.jpg" alt="Cafe oso" />
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>BATIDO DETOX</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$8.000</p>
-						</div>
-					</div>
-					<!-- Producto 2 -->
-					<div class="card-product">
-						<div class="container-img">
-							<img
-								src="img/FITNESS.jpg"
-								alt="CAPUCHINO.jpg"
-							/>
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>FITNESS</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$13.000 </p>
-						</div>
-					</div>
-					<!--  -->
-					<div class="card-product">
-						<div class="container-img">
-							<img src="img/WELLNESS.jpg" alt="WELLNESS" />
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>WELLNESS</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$15.000 </p>
-						</div>
-					</div>
-					<!--  -->
-					<div class="card-product">
-						<div class="container-img">
-							<img src="img/FULL POWER.jpg" alt="FULL POWER" />
-							<div class="button-group">
-								<span>
-									<i class="fa-regular fa-eye"></i>
-								</span>
-								<span>
-									<i class="fa-regular fa-heart"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-code-compare"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-card-product">
-							<div class="stars">
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-								<i class="fa-solid fa-star"></i>
-							</div>
-							<h3>FULL POWER</h3>
-							<span class="add-cart">
-								<i class="fa-solid fa-basket-shopping"></i>
-							</span>
-							<p class="price">$6.000</p>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<section class="container blogs">
-				<h1 class="heading-1">Acerca de Nosotros</h1>
-
-				<div class="container-blogs">
-					<div class="card-blog">
-						<div class="container-img">
-							<img src="img/clientes.jpg" alt="Imagen Blog 1" />
-							<div class="button-group-blog">
-								<span>
-									<i class="fa-solid fa-magnifying-glass"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-link"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-blog">
-							<h3>Visitanos</h3>
-						</div>
-					</div>
-					<div class="card-blog">
-						<div class="container-img">
-							<img src="img/negocio2.jpg" alt="Imagen Blog 2" />
-							<div class="button-group-blog">
-								<span>
-									<i class="fa-solid fa-magnifying-glass"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-link"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-blog">
-							<h3>Todos nuestros productos</h3>
-							<p>
-								visitanos y conoce nuestra gran variedad de productos, si no encuentras algo te lo traemos.
-							</p>
-						</div>
-					</div>
-					<div class="card-blog">
-						<div class="container-img">
-							<img src="img/negocio.jpg" alt="Imagen Blog 3" />
-							<div class="button-group-blog">
-								<span>
-									<i class="fa-solid fa-magnifying-glass"></i>
-								</span>
-								<span>
-									<i class="fa-solid fa-link"></i>
-								</span>
-							</div>
-						</div>
-						<div class="content-blog">
-							<h3>Un sueño</h3>
-							<p>
-								Nacido de un sueño de poder llevar a las personas bebidas y productos nutritivos y Saludables
-								para la practica de cualquier actividad fisica o deporte.	
-							</p>
-							<P>
-						</div>
-					</div>
-				</div>
-			</section>
-		</main>
-
-		<footer class="footer">
-			<div class="container container-footer">
-				<div class="menu-footer">
-					<div class="contact-info">
-						<p class="title-footer">Información de Contacto</p>
-						<ul>
-							<li>
-								Dirección: Cl. 3 # 8A-25, Cajicá, Cundinamarca, Colombia
-							</li>
-							<li>Teléfono: 311-221-3482</li>
-							<li>EmaiL: nonagymacevedo@gmail.com</li>
-						</ul>
-						<div class="social-icons">
-							<span class="instagram">
-								<i class="fa-brands fa-instagram"></i>
-							</span>
-							<a href="https://www.instagram.com/gymbarmuscle?igsh=b3lzd3hjczU4N29vdG9y"  target="_blank">INSTRAGRAM</a>
-						</div>
-					</div>
-
-					<div class="information">
-						<p class="title-footer">Información</p>
-						<ul>
-							<li><a href="#">Acerca de Nosotros</a></li>
-							<li><a href="#">Contactános</a></li>
-						</ul>
-					</div>
-
-					<div class="my-account">
-						<p class="title-footer">Mi cuenta</p>
-
-						<ul>
-							<li><a href="#">Mi cuenta</a></li>
-							<li><a href="#">Historial de ordenes</a></li>
-							<li><a href="#">Lista de deseos</a></li>
-							<li><a href="#">Boletín</a></li>
-						</ul>
-					</div>
-
-					<div class="newsletter">
-						<p class="title-footer">Boletín informativo</p>
-
-						<div class="content">
-							<p>
-								Suscríbete a nuestros boletines ahora y mantente al
-								día con nuevas colecciones y ofertas exclusivas.
-							</p>
-							<input type="email" placeholder="Ingresa el correo aquí...">
-							<button>Suscríbete</button>
-						</div>
-					</div>
-				</div>
-
-				<div class="copyright">
-					<p>
-						Desarrollado por Kevin Andrey Angel
-					</p>
-
-				</div>
-			</div>
-		</footer>
-	</body>
+    (async () => {
+      try {
+        const [all, cats] = await Promise.all([MB.api.products(), MB.api.categories()]);
+        document.querySelectorAll('[data-count]').forEach(el => el.textContent = all.filter(p => p.section === el.dataset.count).length + ' productos');
+        let feat = all.filter(p => p.featured && p.section !== 'bebidas');
+        if (feat.length < 4) feat = feat.concat(all.filter(p => !p.featured && p.section === 'suplementos'));
+        const drinks = all.filter(p => p.section === 'bebidas').sort((a, b) => b.featured - a.featured).slice(0, 4);
+        document.getElementById('featured').innerHTML = feat.slice(0, 8).map(p => MB.productCard(p, { cats })).join('');
+        document.getElementById('drinks').innerHTML = drinks.map(p => MB.productCard(p, { cats })).join('');
+        // ofertas
+        const offers = all.filter(p => p.old_price && p.old_price > p.price).slice(0, 4);
+        if (offers.length) { document.getElementById('offers').innerHTML = offers.map(p => MB.productCard(p, { cats })).join(''); document.getElementById('offers-wrap').hidden = false; }
+        // promo del día: una bebida destacada distinta cada día
+        const pool = all.filter(p => p.section === 'bebidas' && p.image_url);
+        if (pool.length) {
+          const d = new Date(); const p = pool[(d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % pool.length];
+          MB.cache[p.id] = p;
+          const el = document.getElementById('promo');
+          el.innerHTML = `<span class="promo-label">Bebida del día</span>
+            <a class="promo-img" href="producto.html?id=${p.id}"><img src="${MB.imgSrc(p.image_url)}" alt="${MB.esc(p.name)}"></a>
+            <div><h3>${MB.esc(p.name)}</h3><p>${MB.esc(p.description)}</p>
+            <div class="promo-foot"><b>${MB.fmt(p.price)}</b><button class="btn btn-primary btn-sm" data-add="${p.id}"><i class="fa-solid fa-basket-shopping"></i> Pedir</button></div></div>`;
+          el.hidden = false;
+        }
+        MB.reveal();
+      } catch (e) {
+        console.error(e);
+        document.getElementById('featured').innerHTML = `<div class="alert err" style="grid-column:1/-1">No se pudieron cargar los productos: ${MB.esc(e.message)}</div>`;
+        document.getElementById('drinks').innerHTML = '';
+      }
+    })();
+  </script>
+</body>
 </html>

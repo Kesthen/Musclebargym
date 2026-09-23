@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar · MUSCLEBAR GYM</title>
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
+  <main class="auth-wrap">
+    <aside class="auth-side">
+      <img src="img/negocio2.jpg" alt="">
+      <div class="brackets" style="inset:24px"><i></i><i></i><i></i><i></i></div>
+      <span class="eyebrow">Tu cuenta MUSCLEBAR</span>
+      <h2 style="font-size:3.4rem;margin:12px 0">Compra rápido.<br><span class="grad-text">Entrena duro.</span></h2>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px;max-width:420px">
+        <div class="feature" style="background:var(--glass);backdrop-filter:blur(12px)"><span class="ibadge amber"><script>document.write(icon('bolt'))</script></span><div><b>Pedidos en segundos</b><span>Tus datos quedan guardados</span></div></div>
+        <div class="feature" style="background:var(--glass);backdrop-filter:blur(12px)"><span class="ibadge green"><script>document.write(icon('receipt'))</script></span><div><b>Sigue tus pedidos</b><span>Estado en tiempo real</span></div></div>
+      </div>
+    </aside>
+
+    <section class="auth-main">
+      <span class="aura a1" style="width:360px;height:360px;top:-160px;right:-120px"></span>
+      <div class="auth-card">
+        <a class="brand" href="index.html"><img class="logo-light" src="img/logo-web.png" alt="MUSCLEBAR GYM"><img class="logo-dark" src="img/logo-web-dark.png" alt="MUSCLEBAR GYM"></a>
+        <h1 style="font-size:2.6rem;margin-top:22px" id="heading">Bienvenido de nuevo</h1>
+        <p class="muted" id="sub">Ingresa para comprar y ver tus pedidos.</p>
+
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="login">Ingresar</button>
+          <button class="tab" data-tab="registro">Crear cuenta</button>
+        </div>
+
+        <div id="msg"></div>
+
+        <form id="f-login" novalidate>
+          <div><label class="label" for="l-email">Correo electrónico</label><input class="input" id="l-email" type="email" autocomplete="email" required placeholder="tu@correo.com"></div>
+          <div><label class="label" for="l-pass">Contraseña</label><div class="pw-wrap"><input class="input" id="l-pass" type="password" autocomplete="current-password" required placeholder="••••••••"><button type="button" data-eye aria-label="Mostrar contraseña"></button></div></div>
+          <button type="button" class="muted" id="forgot" style="align-self:flex-end;font-size:13px;margin-top:-6px">¿Olvidaste tu contraseña?</button>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Ingresar <script>document.write(icon('arrowRight'))</script></button>
+        </form>
+
+        <form id="f-registro" class="hidden" novalidate>
+          <div><label class="label" for="r-name">Nombre completo</label><input class="input" id="r-name" autocomplete="name" required placeholder="Nombre y apellido"></div>
+          <div class="form-grid">
+            <div><label class="label" for="r-phone">Celular</label><input class="input" id="r-phone" type="tel" autocomplete="tel" required placeholder="300 123 4567"></div>
+            <div><label class="label" for="r-email">Correo</label><input class="input" id="r-email" type="email" autocomplete="email" required placeholder="tu@correo.com"></div>
+          </div>
+          <div><label class="label" for="r-pass">Contraseña</label><div class="pw-wrap"><input class="input" id="r-pass" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo 6 caracteres"><button type="button" data-eye aria-label="Mostrar contraseña"></button></div></div>
+          <label class="check"><input type="checkbox" id="r-terms" required> Acepto el tratamiento de mis datos para gestionar mis pedidos.</label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Crear mi cuenta <script>document.write(icon('arrowRight'))</script></button>
+        </form>
+
+        <form id="f-forgot" class="hidden" novalidate>
+          <div><label class="label" for="f-email">Correo de tu cuenta</label><input class="input" id="f-email" type="email" required placeholder="tu@correo.com"></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Enviar enlace de recuperación</button>
+          <button type="button" class="btn btn-ghost btn-block" data-tab="login">Volver</button>
+        </form>
+
+        <form id="f-newpass" class="hidden" novalidate>
+          <div><label class="label" for="n-pass">Nueva contraseña</label><input class="input" id="n-pass" type="password" minlength="6" required placeholder="Mínimo 6 caracteres"></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Guardar contraseña</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    MB.boot('');
+    const $ = (id) => document.getElementById(id);
+    const next = MB.qs('next') || 'cuenta.html';
+    const safeNext = /^[a-z0-9\-]+\.html(\?.*)?$/i.test(next) ? next : 'cuenta.html';
+    const forms = ['login', 'registro', 'forgot', 'newpass'];
+    const texts = {
+      login: ['Bienvenido de nuevo', 'Ingresa para comprar y ver tus pedidos.'],
+      registro: ['Crea tu cuenta', 'Regístrate gratis en menos de un minuto.'],
+      forgot: ['Recupera tu acceso', 'Te enviaremos un enlace a tu correo.'],
+      newpass: ['Nueva contraseña', 'Escribe tu nueva contraseña.'],
+    };
+    function show(t) {
+      forms.forEach(f => $('f-' + f).classList.toggle('hidden', f !== t));
+      document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      $('tabs').classList.toggle('hidden', !(t === 'login' || t === 'registro'));
+      $('heading').textContent = texts[t][0]; $('sub').textContent = texts[t][1];
+      $('msg').innerHTML = '';
+    }
+    function msg(type, text) { $('msg').innerHTML = `<div class="alert ${type}" style="margin-bottom:16px">${icon(type === 'err' ? 'alert' : type === 'ok' ? 'check' : 'info')}<span>${text}</span></div>`; }
+    async function busy(btn, fn) { const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'Procesando…'; try { await fn(); } catch (e) { msg('err', MB.esc(e.message)); } finally { btn.disabled = false; btn.innerHTML = h; } }
+
+    document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) show(t.dataset.tab); });
+    $('forgot').onclick = () => { $('f-email').value = $('l-email').value; show('forgot'); };
+    document.querySelectorAll('[data-eye]').forEach(b => {
+      b.innerHTML = icon('eye');
+      b.onclick = () => { const i = b.previousElementSibling; const sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.innerHTML = icon(sh ? 'eyeOff' : 'eye'); };
+    });
+
+    const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+    $('f-login').onsubmit = (e) => {
+      e.preventDefault();
+      const email = $('l-email').value.trim(), pass = $('l-pass').value;
+      if (!validEmail(email) || !pass) return msg('err', 'Escribe tu correo y contraseña.');
+      busy(e.submitter || e.target.querySelector('[type=submit]'), async () => {
+        const s = await MB.api.auth.signIn(email, pass);
+        MB.toast('¡Hola ' + ((s && s.profile && s.profile.full_name) || '').split(' ')[0] + '!');
+        location.href = (s && s.profile && s.profile.role === 'admin' && !MB.qs('next')) ? 'admin.html' : safeNext;
+      });
+    };
+
+    $('f-registro').onsubmit = (e) => {
+      e.preventDefault();
+      const full_name = $('r-name').value.trim(), phone = $('r-phone').value.trim(), email = $('r-email').value.trim(), password = $('r-pass').value;
+      if (full_name.length < 3) return msg('err', 'Escribe tu nombre completo.');
+      if (phone.replace(/\D/g, '').length < 7) return msg('err', 'Escribe un número de celular válido.');
+      if (!validEmail(email)) return msg('err', 'Escribe un correo válido.');
+      if (password.length < 6) return msg('err', 'La contraseña debe tener al menos 6 caracteres.');
+      if (!$('r-terms').checked) return msg('err', 'Debes aceptar el tratamiento de datos.');
+      busy(e.submitter || e.target.querySelector('[type=submit]'), async () => {
+        const r = await MB.api.auth.signUp({ email, password, full_name, phone });
+        if (r.needsConfirmation) {
+          show('login'); $('l-email').value = email;
+          msg('ok', `¡Cuenta creada! Te enviamos un correo a <b>${MB.esc(email)}</b>. Confírmalo y luego ingresa aquí.`);
+        } else { MB.toast('¡Cuenta creada! Bienvenido'); location.href = safeNext; }
+      });
+    };
+
+    $('f-forgot').onsubmit = (e) => {
+      e.preventDefault();
+      const email = $('f-email').value.trim();
+      if (!validEmail(email)) return msg('err', 'Escribe un correo válido.');
+      busy(e.submitter || e.target.querySelector('[type=submit]'), async () => {
+        await MB.api.auth.resetPassword(email);
+        msg('ok', 'Si el correo existe, te llegará un enlace para crear una nueva contraseña.');
+      });
+    };
+
+    $('f-newpass').onsubmit = (e) => {
+      e.preventDefault();
+      const p = $('n-pass').value;
+      if (p.length < 6) return msg('err', 'Mínimo 6 caracteres.');
+      busy(e.submitter || e.target.querySelector('[type=submit]'), async () => {
+        await MB.api.auth.updatePassword(p);
+        MB.toast('Contraseña actualizada'); location.href = 'cuenta.html';
+      });
+    };
+
+    if (MB.qs('reset')) show('newpass');
+    else if (MB.qs('tab') === 'registro') show('registro');
+    else MB.session().then(s => { if (s) location.replace(safeNext); });
+    if (MB.qs('next')) msg('info', 'Inicia sesión o crea una cuenta para continuar.');
+  </script>
+</body>
+</html>

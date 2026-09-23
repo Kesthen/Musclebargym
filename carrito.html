@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito · MUSCLEBAR GYM</title>
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
+  <main>
+    <section class="page-hero">
+      <span class="aura a1" style="width:420px;height:420px;top:-220px;right:-100px"></span>
+      <div class="container"><span class="eyebrow">Tu pedido</span><h1>Carrito de compras</h1></div>
+    </section>
+    <div class="container"><div class="checkout-steps" id="steps"></div></div>
+    <section class="container" id="root"><div class="skel" style="min-height:200px"></div></section>
+  </main>
+  <div id="mb-footer"></div>
+
+  <script>
+    MB.boot('');
+    const root = document.getElementById('root');
+    const C = MB_CONFIG;
+    let products = [], session = null;
+
+    const lines = () => MB.cart.get().map(i => ({ ...i, p: products.find(p => p.id === i.id) })).filter(l => l.p).map(l => ({ ...l, x: MB.variant(l.p, l.v), price: MB.linePrice(l.p, l.v), key: l.id + (l.v ? ':' + l.v : '') }));
+    const subtotal = () => lines().reduce((s, l) => s + l.price * l.qty, 0);
+
+    function steps(n) {
+      const labels = ['Carrito', 'Tus datos', 'Confirmación'];
+      document.getElementById('steps').innerHTML = labels.map((l, i) => `<div class="cs ${i < n ? 'done' : i === n ? 'now' : ''}"><b>${i < n ? '✓' : i + 1}</b>${l}</div>`).join('');
+    }
+    function emptyView() {
+      document.getElementById('steps').innerHTML = '';
+      root.innerHTML = `<div class="empty"><span class="ibadge amber">${icon('cart')}</span><h3>Tu carrito está vacío</h3><p>Explora nuestros productos y agrega tus favoritos.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="tienda.html?s=suplementos">Ver suplementos</a><a class="btn btn-ghost" href="tienda.html?s=bebidas">Ver bebidas</a></div></div>`;
+    }
+
+    function render() {
+      const L = lines();
+      if (!L.length) return emptyView();
+      const p = (session && session.profile) || {};
+      steps(session ? 1 : 0);
+      root.innerHTML = `
+        <div class="cart-grid">
+          <div>
+            <div id="items">${L.map(l => `
+              <div class="cart-item">
+                <a class="cart-thumb" href="producto.html?id=${l.p.id}${l.v ? '&v=' + l.v : ''}">${((l.x && l.x.image_url) || l.p.image_url) ? `<img src="${MB.imgSrc((l.x && l.x.image_url) || l.p.image_url)}" alt="">` : MB.noImg()}</a>
+                <div>
+                  <span class="p-cat">${MB.esc((MB_SECTIONS[l.p.section] || {}).name || '')}</span>
+                  <a href="producto.html?id=${l.p.id}${l.v ? '&v=' + l.v : ''}"><h3 class="p-name" style="font-size:1.3rem">${MB.esc(l.p.name)}</h3></a>
+                  ${l.x ? `<span class="v-tag">${MB.esc(l.x.label)}</span>` : ''}
+                  <span class="muted" style="font-size:13px">${MB.fmt(l.price)} c/u</span>
+                </div>
+                <div class="ci-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+                  <div class="price" style="font-size:1.5rem">${MB.fmt(l.price * l.qty)}</div>
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <div class="qty"><button data-dec="${l.key}" aria-label="Menos">${icon('minus')}</button><span>${l.qty}</span><button data-inc="${l.key}" aria-label="Más">${icon('plus')}</button></div>
+                    <button class="icon-btn" data-del="${l.key}" aria-label="Quitar" style="width:38px;height:38px">${icon('trash')}</button>
+                  </div>
+                </div>
+              </div>`).join('')}</div>
+            <div style="display:flex;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px">
+              <a class="btn btn-ghost btn-sm" href="tienda.html">${icon('arrowLeft')} Seguir comprando</a>
+              <button class="btn btn-ghost btn-sm" id="clear">${icon('trash')} Vaciar carrito</button>
+            </div>
+          </div>
+
+          <aside class="panel summary">
+            <div class="panel-title"><span class="ibadge amber">${icon('receipt')}</span><h3>Resumen</h3></div>
+            <div class="sum-row"><span>Productos (${MB.cart.count()})</span><span>${MB.fmt(subtotal())}</span></div>
+            <div class="sum-row"><span>Domicilio</span><span id="fee">${C.DELIVERY_FEE ? MB.fmt(C.DELIVERY_FEE) : 'A convenir'}</span></div>
+            <div class="sum-row total"><span>Total</span><span class="price" id="total">${MB.fmt(subtotal())}</span></div>
+
+            ${!session ? `
+              <div class="alert info" style="margin:16px 0">${icon('lock')}<span>Inicia sesión o crea una cuenta para confirmar tu pedido. Tu carrito se conserva.</span></div>
+              <a class="btn btn-primary btn-lg btn-block" href="login.html?next=carrito.html">Ingresar para comprar</a>
+              <a class="btn btn-ghost btn-block" style="margin-top:10px" href="login.html?tab=registro&next=carrito.html">Crear cuenta</a>
+            ` : `
+            <form id="checkout" novalidate style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
+              <div><label class="label">¿Cómo lo recibes?</label>
+                <div class="choices">
+                  <div class="choice"><input type="radio" name="delivery" id="d1" value="recoger" checked><label for="d1"><span class="ibadge sm amber">${icon('store')}</span><span>Recoger<small>En el local</small></span></label></div>
+                  <div class="choice"><input type="radio" name="delivery" id="d2" value="domicilio"><label for="d2"><span class="ibadge sm green">${icon('truck')}</span><span>Domicilio<small>Cajicá y alrededores</small></span></label></div>
+                </div></div>
+              <div><label class="label" for="c-name">Nombre</label><input class="input" id="c-name" required value="${MB.esc(p.full_name || '')}"></div>
+              <div><label class="label" for="c-phone">Celular / WhatsApp</label><input class="input" id="c-phone" type="tel" required value="${MB.esc(p.phone || '')}"></div>
+              <div id="addr-wrap" class="hidden"><label class="label" for="c-addr">Dirección de entrega</label><input class="input" id="c-addr" value="${MB.esc(p.address || '')}" placeholder="Calle, número, barrio"></div>
+              <div><label class="label" for="c-pay">Forma de pago</label>
+                <select class="input" id="c-pay"><option value="efectivo">Efectivo / contra entrega</option><option value="nequi">Nequi / Daviplata</option><option value="transferencia">Transferencia bancaria</option></select></div>
+              <div><label class="label" for="c-notes">Notas (opcional)</label><textarea class="input" id="c-notes" rows="2" placeholder="Sabor, tamaño, hora de recogida…"></textarea></div>
+              <div id="c-msg"></div>
+              <button class="btn btn-primary btn-lg btn-block" type="submit">${icon('check')} Confirmar pedido</button>
+              <p class="help" style="text-align:center">Al confirmar se abrirá WhatsApp con el resumen para coordinar el pago y la entrega.</p>
+            </form>`}
+          </aside>
+        </div>`;
+      bind();
+    }
+
+    function bind() {
+      const key = (k) => { const [a, b] = String(k).split(':'); return [Number(a), b ? Number(b) : null]; };
+      root.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { const [id, v] = key(b.dataset.inc); const q = MB.cart.qty(id, v); const p = products.find(x => x.id === id); const st = MB.lineStock(p, v); if (st != null && q >= st) return MB.toast('No hay más unidades disponibles', 'info'); MB.cart.set(id, q + 1, v); render(); });
+      root.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [id, v] = key(b.dataset.dec); MB.cart.set(id, MB.cart.qty(id, v) - 1, v); render(); });
+      root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [id, v] = key(b.dataset.del); MB.cart.remove(id, v); render(); });
+      const clr = document.getElementById('clear'); if (clr) clr.onclick = () => { MB.cart.clear(); render(); };
+      const f = document.getElementById('checkout'); if (!f) return;
+      const syncDelivery = () => {
+        const dom = f.delivery.value === 'domicilio';
+        document.getElementById('addr-wrap').classList.toggle('hidden', !dom);
+        const fee = dom ? (C.DELIVERY_FEE || 0) : 0;
+        document.getElementById('fee').textContent = dom ? (C.DELIVERY_FEE ? MB.fmt(C.DELIVERY_FEE) : 'A convenir') : 'Gratis';
+        document.getElementById('total').textContent = MB.fmt(subtotal() + fee);
+      };
+      f.querySelectorAll('[name=delivery]').forEach(r => r.onchange = syncDelivery); syncDelivery();
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const m = document.getElementById('c-msg');
+        const err = (t) => m.innerHTML = `<div class="alert err">${icon('alert')}<span>${MB.esc(t)}</span></div>`;
+        const o = {
+          items: lines().map(l => ({ product_id: l.p.id, variant_id: l.v || null, quantity: l.qty })),
+          customer_name: f.querySelector('#c-name').value.trim(), phone: f.querySelector('#c-phone').value.trim(),
+          address: f.querySelector('#c-addr').value.trim(), delivery: f.delivery.value,
+          payment: f.querySelector('#c-pay').value, notes: f.querySelector('#c-notes').value.trim(),
+        };
+        if (o.customer_name.length < 3) return err('Escribe tu nombre.');
+        if (o.phone.replace(/\D/g, '').length < 7) return err('Escribe un celular válido.');
+        if (o.delivery === 'domicilio' && o.address.length < 5) return err('Escribe la dirección de entrega.');
+        const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando pedido…';
+        const snapshot = lines(); const total = subtotal();
+        try {
+          const id = await MB.api.placeOrder(o);
+          const pr = session.profile || {};
+          if (pr.full_name !== o.customer_name || pr.phone !== o.phone || (o.address && pr.address !== o.address))
+            MB.api.auth.updateProfile({ full_name: o.customer_name, phone: o.phone, address: o.address || pr.address || '' }).catch(() => {});
+          MB.cart.clear();
+          const payTxt = { efectivo: 'Efectivo / contra entrega', nequi: 'Nequi / Daviplata', transferencia: 'Transferencia' }[o.payment];
+          const text = `Hola MUSCLEBAR, acabo de hacer el *pedido #${id}* en la página:\n\n` +
+            snapshot.map(l => `• ${l.qty} × ${l.p.name}${l.x ? ' (' + l.x.label + ')' : ''} — ${MB.fmt(l.price * l.qty)}`).join('\n') +
+            `\n\n*Total: ${MB.fmt(total)}*\nEntrega: ${o.delivery === 'domicilio' ? 'Domicilio a ' + o.address : 'Recojo en el local'}\nPago: ${payTxt}\nNombre: ${o.customer_name}\nCel: ${o.phone}` + (o.notes ? `\nNotas: ${o.notes}` : '');
+          const wa = MB.wa(text);
+          steps(2);
+          root.innerHTML = `
+            <div class="cta-band" style="justify-content:center;text-align:center;flex-direction:column">
+              <span class="ibadge green" style="width:72px;height:72px">${icon('check')}</span>
+              <span class="eyebrow">Pedido recibido</span>
+              <h2>Pedido #${id} creado</h2>
+              <p class="muted" style="max-width:520px">Total <b style="color:var(--text)">${MB.fmt(total)}</b>. Envíanos el resumen por WhatsApp para confirmar el pago y la ${o.delivery === 'domicilio' ? 'entrega' : 'hora de recogida'}.</p>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+                <a class="btn btn-wa btn-lg" href="${wa}" target="_blank" rel="noopener">${icon('whatsapp')} Enviar por WhatsApp</a>
+                <a class="btn btn-ghost btn-lg" href="cuenta.html">Ver mis pedidos</a>
+              </div>
+            </div>`;
+          window.open(wa, '_blank');
+        } catch (ex) { err(ex.message); btn.disabled = false; btn.innerHTML = icon('check') + ' Confirmar pedido'; }
+      };
+    }
+
+    (async () => {
+      session = await MB.session();
+      const ids = MB.cart.get().map(i => i.id);
+      try { products = await MB.api.productsByIds(ids); } catch (e) { products = []; }
+      // limpia productos que ya no existen o están inactivos
+      products.forEach(p => (MB.cache[p.id] = p));
+      const ok = (i) => { const p = products.find(x => x.id === i.id && x.active); if (!p) return false; const vs = MB.variants(p); return vs.length ? !!MB.variant(p, i.v) : !i.v; };
+      const cleaned = MB.cart.get().filter(ok);
+      if (cleaned.length !== MB.cart.get().length) { MB.cart.save(cleaned); MB.toast('Quitamos productos que ya no están disponibles', 'info'); }
+      render();
+    })();
+  </script>
+</body>
+</html>

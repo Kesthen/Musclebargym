@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producto · MUSCLEBAR GYM</title>
+  <meta name="theme-color" content="#e2c15c">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed-data.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</head>
+<body>
+  <div id="mb-header"></div>
+  <main class="container" style="position:relative">
+    <nav class="crumbs" id="crumbs"></nav>
+    <div id="pd"><div class="pd"><div class="skel" style="aspect-ratio:1"></div><div class="skel"></div></div></div>
+
+    <section class="reviews" id="reviews" hidden>
+      <div class="section-head"><h2>Reseñas de clientes</h2></div>
+      <div class="rv-grid">
+        <aside class="panel rv-summary" id="rv-summary"></aside>
+        <div>
+          <div id="rv-form-wrap"></div>
+          <div id="rv-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:40px 0">
+      <div class="section-head"><h2>Productos relacionados</h2></div>
+      <div class="grid-products" id="related"></div>
+    </section>
+  </main>
+  <div id="mb-footer"></div>
+
+  <script>
+    const id = Number(MB.qs('id'));
+    let qty = 1, sel = null, P = null, CATS = [];
+    const $ = (x) => document.getElementById(x);
+
+    function renderInfo() {
+      const p = P; const vs = MB.variants(p); const x = MB.variant(p, sel);
+      const price = x ? x.price : p.price; const old = x ? x.old_price : p.old_price;
+      const st = MB.lineStock(p, sel); const out = st != null && st <= 0;
+      const img = (x && x.image_url) || p.image_url;
+      const sec = MB_SECTIONS[p.section] || { name: 'Tienda' }; const cat = MB.catName(p.category, CATS);
+      $('pd').innerHTML = `
+        <div class="pd">
+          <div class="pd-media">
+            <div class="p-tags">${p.featured ? '<span class="tag">Más vendido</span>' : ''}${old && old > price ? `<span class="tag sale">-${Math.round((1 - price / old) * 100)}%</span>` : ''}</div>
+            ${img ? `<img src="${MB.imgSrc(img)}" alt="${MB.esc(p.name)}">` : MB.noImg()}
+          </div>
+          <div class="pd-info">
+            <span class="eyebrow">${MB.esc(cat || sec.name)}</span>
+            <h1>${MB.esc(p.name)}${x ? ` <span class="pd-vlabel">${MB.esc(x.label)}</span>` : ''}</h1>
+            <a href="#reviews" class="pd-rating" data-rating="${p.id}" data-long="1">${MB.ratingHTML(p.id, true)}</a>
+            <p class="muted" style="margin-top:14px;font-size:15px">${MB.esc(p.description)}</p>
+            ${vs.length ? `<div class="v-pick"><span class="label">Elige la presentación</span><div class="v-opts">${vs.map((v) => `<button type="button" class="v-opt ${v.id === sel ? 'on' : ''}" data-v="${v.id}" ${v.stock != null && v.stock <= 0 ? 'disabled' : ''}>${MB.esc(v.label)}<small>${v.stock != null && v.stock <= 0 ? 'Agotado' : MB.fmt(v.price)}</small></button>`).join('')}</div></div>` : ''}
+            <div class="pd-price">${MB.fmt(price)}${old && old > price ? `<s>${MB.fmt(old)}</s>` : ''}</div>
+            ${st != null ? `<span class="pill ${out ? 'cancelado' : 'on'}">${out ? 'Agotado' : st + ' disponibles'}</span>` : `<span class="pill on">Disponible</span>`}
+            <div class="pd-actions">
+              <div class="qty"><button id="minus" aria-label="Menos">${icon('minus')}</button><span id="qty">${qty}</span><button id="plus" aria-label="Más">${icon('plus')}</button></div>
+              <button class="btn btn-primary btn-lg" id="add" ${out ? 'disabled' : ''}><i class="fa-solid fa-basket-shopping"></i> Agregar al carrito</button>
+              <button class="btn btn-ghost btn-lg" id="buy" ${out ? 'disabled' : ''}>Comprar ya</button>
+            </div>
+            <a class="btn btn-wa" href="${MB.wa(`Hola MUSCLEBAR, quiero información sobre ${p.name}${x ? ' (' + x.label + ')' : ''} - ${MB.fmt(price)}`)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar por WhatsApp</a>
+            <div id="admin-edit"></div>
+            <div class="pd-perks">
+              <div><span class="ibadge sm green">${icon('shield')}</span>Producto original garantizado</div>
+              <div><span class="ibadge sm">${icon('truck')}</span>Domicilio en Cajicá</div>
+              <div><span class="ibadge sm">${icon('store')}</span>Recoge en tienda sin costo</div>
+              <div><span class="ibadge sm">${icon('cash')}</span>Nequi, efectivo o transferencia</div>
+            </div>
+          </div>
+        </div>`;
+      document.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { sel = Number(b.dataset.v); qty = 1; renderInfo(); }));
+      $('minus').onclick = () => { qty = Math.max(1, qty - 1); $('qty').textContent = qty; };
+      $('plus').onclick = () => { qty = Math.min(st != null ? Math.max(st, 1) : 99, qty + 1); $('qty').textContent = qty; };
+      $('add').onclick = () => MB.addToCart(p, qty, sel);
+      $('buy').onclick = () => { MB.cart.add(p.id, qty, sel); location.href = 'carrito.html'; };
+      // barra fija (celular)
+      let bar = document.querySelector('.buy-bar');
+      if (!bar) { bar = document.createElement('div'); bar.className = 'buy-bar'; document.body.appendChild(bar); document.body.classList.add('has-buybar'); }
+      bar.innerHTML = `<div class="bb-info"><b>${MB.fmt(price)}</b><small>${MB.esc(p.name)}${x ? ' · ' + MB.esc(x.label) : ''}</small></div>
+        <button class="btn btn-primary" ${out ? 'disabled' : ''} id="bb-add"><i class="fa-solid fa-basket-shopping"></i> ${out ? 'Agotado' : 'Agregar'}</button>`;
+      bar.querySelector('#bb-add').onclick = () => MB.addToCart(p, qty, sel);
+      if (window._bbObs) window._bbObs.disconnect();
+      window._bbObs = new IntersectionObserver(([en]) => bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0));
+      window._bbObs.observe($('add'));
+      MB.session().then((ss) => { if (ss && ss.profile && ss.profile.role === 'admin') $('admin-edit').innerHTML = `<a class="btn btn-ghost btn-sm admin-edit" href="admin.html?edit=${p.id}"><i class="fa-solid fa-pen"></i> Editar este producto (admin)</a>`; });
+    }
+
+    // ---------- reseñas ----------
+    const starsInput = (n) => [1, 2, 3, 4, 5].map((i) => `<button type="button" class="st ${i <= n ? 'on' : ''}" data-star="${i}" aria-label="${i} estrella${i > 1 ? 's' : ''}"><i class="fa-solid fa-star"></i></button>`).join('');
+    const starsStatic = (n) => [1, 2, 3, 4, 5].map((i) => `<i class="fa-solid fa-star ${i <= n ? 'on' : ''}"></i>`).join('');
+    async function renderReviews() {
+      const [list, session] = await Promise.all([MB.api.reviews(id), MB.session()]);
+      await MB.loadRatings();
+      $('reviews').hidden = false;
+      const r = MB.ratings[id]; const n = list.length;
+      const dist = [5, 4, 3, 2, 1].map((k) => [k, list.filter((x) => x.rating === k).length]);
+      $('rv-summary').innerHTML = n ? `
+        <div class="rv-avg"><b>${r ? r.avg.toFixed(1) : '-'}</b><div class="rv-stars">${starsStatic(Math.round(r ? r.avg : 0))}</div><small>${n} reseña${n === 1 ? '' : 's'}</small></div>
+        <div class="rv-bars">${dist.map(([k, c]) => `<div><span>${k} <i class="fa-solid fa-star"></i></span><div class="bar"><i style="width:${n ? Math.round(c / n * 100) : 0}%"></i></div><small>${c}</small></div>`).join('')}</div>`
+        : `<div class="rv-avg"><b>—</b><small>Aún no hay reseñas de este producto.</small></div>`;
+      const mine = session && list.find((x) => x.user_id === session.user.id);
+      const isAdmin = session && session.profile && session.profile.role === 'admin';
+      // formulario
+      let can = false;
+      if (session) can = await MB.api.canReview(id).catch(() => false);
+      if (!session) $('rv-form-wrap').innerHTML = `<div class="alert info">${icon('info')}<span><a href="login.html?next=${encodeURIComponent('producto.html?id=' + id)}"><b>Ingresa</b></a> para calificar este producto. Solo pueden calificar clientes que lo hayan comprado.</span></div>`;
+      else if (!can) $('rv-form-wrap').innerHTML = `<div class="alert info">${icon('info')}<span>Podrás calificar este producto cuando lo hayas comprado en la tienda en línea.</span></div>`;
+      else {
+        let val = mine ? mine.rating : 0;
+        $('rv-form-wrap').innerHTML = `
+          <form class="panel rv-form" id="rv-form">
+            <b>${mine ? 'Editar tu reseña' : 'Califica este producto'}</b>
+            <div class="rv-input" id="rv-stars">${starsInput(val)}</div>
+            <textarea class="input" id="rv-text" rows="3" maxlength="500" placeholder="Cuéntanos cómo te pareció (opcional)">${mine ? MB.esc(mine.comment || '') : ''}</textarea>
+            <button class="btn btn-primary" type="submit">${mine ? 'Actualizar reseña' : 'Publicar reseña'}</button>
+          </form>`;
+        const box = $('rv-stars');
+        box.onclick = (e) => { const b = e.target.closest('[data-star]'); if (!b) return; val = Number(b.dataset.star); box.innerHTML = starsInput(val); };
+        $('rv-form').onsubmit = async (e) => {
+          e.preventDefault(); if (!val) return MB.toast('Elige de 1 a 5 estrellas', 'err');
+          try { await MB.api.saveReview({ product_id: id, rating: val, comment: $('rv-text').value.trim() }); MB.toast('¡Gracias por tu reseña!'); resetRatings(); renderReviews(); }
+          catch (ex) { MB.toast(ex.message, 'err'); }
+        };
+      }
+      $('rv-list').innerHTML = list.map((x) => `
+        <article class="rv-item">
+          <div class="rv-head"><span class="avatar">${MB.initials(x.author)}</span><div><b>${MB.esc(x.author || 'Cliente')}</b> <span class="rv-verified"><i class="fa-solid fa-circle-check"></i> Compra verificada</span><div class="rv-stars">${starsStatic(x.rating)}</div></div>
+            <small class="muted">${new Date(x.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+            ${(session && (x.user_id === session.user.id || isAdmin)) ? `<button class="icon-btn rv-del" data-del-review="${x.id}" title="Eliminar reseña" aria-label="Eliminar reseña">${icon('trash')}</button>` : ''}
+          </div>
+          ${x.comment ? `<p>${MB.esc(x.comment)}</p>` : ''}
+        </article>`).join('');
+      $('rv-list').onclick = async (e) => {
+        const b = e.target.closest('[data-del-review]'); if (!b) return;
+        if (!confirm('¿Eliminar esta reseña?')) return;
+        try { await MB.api.deleteReview(Number(b.dataset.delReview)); MB.toast('Reseña eliminada'); resetRatings(); renderReviews(); } catch (ex) { MB.toast(ex.message, 'err'); }
+      };
+    }
+    function resetRatings() { MB.ratings = {}; MB.loadRatings.reset && MB.loadRatings.reset(); }
+
+    (async () => {
+      const [p, cats] = await Promise.all([MB.api.product(id).catch(() => null), MB.api.categories()]);
+      CATS = cats;
+      MB.boot(p ? p.section : '');
+      if (!p || !p.active) {
+        $('pd').innerHTML = `<div class="empty" style="margin:40px 0"><span class="ibadge">${icon('package')}</span><h3>Producto no disponible</h3><p>Puede que ya no esté en el catálogo.</p><a class="btn btn-primary" style="margin-top:18px" href="tienda.html">Volver a la tienda</a></div>`;
+        $('related').closest('section').remove();
+        return;
+      }
+      P = p; MB.cache[p.id] = p;
+      const vs = MB.variants(p);
+      const want = Number(MB.qs('v'));
+      sel = vs.length ? ((vs.find((v) => v.id === want)) || vs.find((v) => v.stock == null || v.stock > 0) || vs[0]).id : null;
+      document.title = p.name + ' · MUSCLEBAR GYM';
+      const sec = MB_SECTIONS[p.section] || { name: 'Tienda' }; const cat = MB.catName(p.category, cats);
+      $('crumbs').innerHTML = `<a href="index.html">Inicio</a>${icon('chevronRight')}<a href="tienda.html?s=${p.section}">${sec.name}</a>${cat ? icon('chevronRight') + `<a href="tienda.html?s=${p.section}&c=${p.category}">${MB.esc(cat)}</a>` : ''}${icon('chevronRight')}<span>${MB.esc(p.name)}</span>`;
+      renderInfo();
+      renderReviews();
+
+      const all = await MB.api.products({ section: p.section });
+      const rel = all.filter(x => x.id !== p.id).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 4);
+      $('related').innerHTML = rel.map(x => MB.productCard(x, { cats })).join('');
+      MB.reveal();
+    })();
+  </script>
+</body>
+</html>
